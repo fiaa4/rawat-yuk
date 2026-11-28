@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Rawat Yuk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-box">
+    <div class="auth-logo">✨</div>
+    <h1>Rawat Yuk</h1>
+    <p class="auth-subtitle">Rawat Barangmu, Perpanjang Usianya!</p>
+
+    <h2 id="judul">Masuk</h2>
+    <form id="formAuth">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" placeholder="Nama kamu" autocomplete="name" hidden>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Email" autocomplete="email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="current-password" required minlength="6">
+
+      <button type="submit" id="btnSubmit">Masuk</button>
+    </form>
+    <p id="pesan" class="auth-message" role="status"></p>
+    <p class="auth-toggle"><span id="teksToggle">Belum punya akun?</span> <a href="#" id="toggle">Daftar</a></p>
+  </main>
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

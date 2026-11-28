@@ -1,525 +1,251 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, getDocs, doc, updateDoc,
+  query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-/* =================================
-   1. MENGAMBIL DATA DARI HTML
-================================= */
+// Gunakan konfigurasi Firebase yang SAMA dengan auth.js dan auth-guard.js.
+const firebaseConfig = {
+  apiKey: "GANTI_DENGAN_API_KEY",
+  authDomain: "GANTI_DENGAN_PROJECT_ID.firebaseapp.com",
+  projectId: "GANTI_DENGAN_PROJECT_ID",
+  storageBucket: "GANTI_DENGAN_STORAGE_BUCKET",
+  messagingSenderId: "GANTI_DENGAN_MESSAGING_SENDER_ID",
+  appId: "GANTI_DENGAN_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 const namaBarang = document.getElementById("namaBarang");
 const tanggal = document.getElementById("tanggal");
 const jam = document.getElementById("jam");
 const daftarJadwal = document.getElementById("daftarJadwal");
+const daftarRiwayat = document.getElementById("daftarRiwayat");
 
+let uidAktif = null;
+let jadwal = [];
+let sudahBerbunyi = new Set();
 
-// Mengambil data jadwal dari localStorage
-let jadwal = JSON.parse(localStorage.getItem("jadwalRawat")) || [];
-
-
-// Menyiapkan suara alarm
-let audioContext;
-
-
-/* =================================
-   2. IZIN NOTIFIKASI
-================================= */
-
-async function izinNotifikasi() {
-
-    if (
-        "Notification" in window &&
-        Notification.permission === "default"
-    ) {
-        await Notification.requestPermission();
-    }
+function jadwalRef() {
+  return collection(db, "users", uidAktif, "jadwal");
 }
 
-
-/* =================================
-   3. MENAMPILKAN JADWAL
-================================= */
+async function muatDataUser() {
+  const hasil = await getDocs(query(jadwalRef(), orderBy("dibuatPada", "desc")));
+  jadwal = hasil.docs.map(item => ({ id: item.id, ...item.data() }));
+  tampilkanJadwal();
+  tampilkanRiwayat();
+  perbaruiDashboard();
+}
 
 function tampilkanJadwal() {
+  daftarJadwal.innerHTML = "";
+  const aktif = jadwal.filter(item => !item.selesai);
 
-    daftarJadwal.innerHTML = "";
+  if (!aktif.length) {
+    daftarJadwal.textContent = "Belum ada jadwal perawatan.";
+    return;
+  }
 
-    // Hanya menampilkan jadwal yang belum selesai
-    const jadwalAktif = jadwal.filter(data => !data.selesai);
-
-    if (jadwalAktif.length === 0) {
-        daftarJadwal.innerHTML =
-            "<p>Belum ada jadwal perawatan.</p>";
-        return;
-    }
-
-    jadwalAktif.forEach(data => {
-
-        const kotak = document.createElement("div");
-
-        kotak.style.background = "#E4F2EC";
-        kotak.style.padding = "15px";
-        kotak.style.margin = "10px 0";
-        kotak.style.borderRadius = "10px";
-
-        const informasi = document.createElement("p");
-
-        informasi.textContent =
-            data.nama + " - " +
-            new Date(data.waktu).toLocaleString("id-ID", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false
-            });
-
-        kotak.appendChild(informasi);
-
-        const tombol = document.createElement("button");
-
-        tombol.textContent = "Selesai";
-
-        tombol.onclick = function() {
-
-            const index = jadwal.indexOf(data);
-
-            // Menandai jadwal sebagai selesai
-            jadwal[index].selesai = true;
-
-            // Menyimpan perubahan
-            simpanJadwal();
-        };
-
-        kotak.appendChild(tombol);
-
-        daftarJadwal.appendChild(kotak);
-    });
+  aktif.forEach(item => {
+    const kotak = document.createElement("div");
+    kotak.className = "jadwal-item";
+    const info = document.createElement("p");
+    info.textContent = `${item.nama} — ${formatTanggal(item.waktu)}`;
+    const tombol = document.createElement("button");
+    tombol.textContent = "Selesai";
+    tombol.addEventListener("click", () => tandaiSelesai(item.id));
+    kotak.append(info, tombol);
+    daftarJadwal.appendChild(kotak);
+  });
 }
 
+function tampilkanRiwayat() {
+  daftarRiwayat.innerHTML = "";
+  const selesai = jadwal.filter(item => item.selesai);
 
-/* =================================
-   4. MENYIMPAN JADWAL
-================================= */
+  if (!selesai.length) {
+    daftarRiwayat.textContent = "Belum ada riwayat perawatan.";
+    return;
+  }
 
-function simpanJadwal() {
-
-    localStorage.setItem(
-        "jadwalRawat",
-        JSON.stringify(jadwal)
-    );
-
-    // Memperbarui daftar pengingat
-    tampilkanJadwal();
-
-    // Memperbarui Dashboard secara otomatis
-    perbaruiDashboard();
+  selesai.forEach(item => {
+    const kotak = document.createElement("div");
+    kotak.className = "jadwal-item riwayat-item";
+    const info = document.createElement("p");
+    info.textContent = `${item.nama} — ${formatTanggal(item.waktu)} — Selesai`;
+    kotak.appendChild(info);
+    daftarRiwayat.appendChild(kotak);
+  });
 }
 
-
-/* =================================
-   5. MENAMBAHKAN JADWAL BARU
-================================= */
+function formatTanggal(nilai) {
+  return new Date(nilai).toLocaleString("id-ID", {
+    day: "2-digit", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: false
+  });
+}
 
 async function tambahJadwal() {
+  const nama = namaBarang.value.trim();
+  const tgl = tanggal.value;
+  const waktu = jam.value;
 
-    const nama = namaBarang.value.trim();
-    const tgl = tanggal.value;
-    const waktuJam = jam.value;
+  if (!nama || !tgl || !waktu) {
+    tampilkanStatus("Lengkapi nama barang, tanggal, dan waktu.");
+    return;
+  }
 
-    if (nama === "" || tgl === "" || waktuJam === "") {
-        alert("Lengkapi semua data terlebih dahulu!");
-        return;
-    }
+  const waktuISO = new Date(`${tgl}T${waktu}`).toISOString();
+  if (new Date(waktuISO) < new Date()) {
+    tampilkanStatus("Pilih tanggal dan waktu yang belum lewat.");
+    return;
+  }
 
-    const waktuPerawatan = new Date(
-        tgl + "T" + waktuJam + ":00"
-    );
-
-    if (waktuPerawatan <= new Date()) {
-        alert("Pilih tanggal dan jam yang masih akan datang!");
-        return;
-    }
-
-    // Mengaktifkan audio setelah pengguna mengeklik
-    const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-    if (AudioContextClass) {
-
-        if (!audioContext) {
-            audioContext = new AudioContextClass();
-        }
-
-        if (audioContext.state === "suspended") {
-            await audioContext.resume();
-        }
-    }
-
-    // Meminta izin notifikasi
-    await izinNotifikasi();
-
-    // Memasukkan jadwal ke dalam daftar
-    jadwal.push({
-        nama: nama,
-        waktu: waktuPerawatan.toISOString(),
-        selesai: false,
-        terkirim: false
+  try {
+    await addDoc(jadwalRef(), {
+      nama, waktu: waktuISO, selesai: false, terkirim: false,
+      dibuatPada: serverTimestamp()
     });
-
-    // Menyimpan jadwal
-    simpanJadwal();
-
-    // Menampilkan pesan tanpa pop-up
-    document.getElementById("statusJadwal").textContent =
-        "✓ Jadwal perawatan berhasil disimpan!";
-
-    // Mengosongkan formulir
     namaBarang.value = "";
     tanggal.value = "";
     jam.value = "";
+    tampilkanStatus("Jadwal berhasil disimpan.");
+    await muatDataUser();
+  } catch (error) {
+    tampilkanStatus("Jadwal gagal disimpan. Periksa koneksi dan aturan Firestore.");
+  }
 }
 
-
-/* =================================
-   6. MEMBUNYIKAN ALARM
-================================= */
-
-function bunyikanAlarm() {
-
-    const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return;
-
-    const audio = new AudioContextClass();
-
-    function bunyi(frekuensi, waktu) {
-
-        const oscillator = audio.createOscillator();
-        const volume = audio.createGain();
-
-        oscillator.connect(volume);
-        volume.connect(audio.destination);
-
-        oscillator.frequency.value = frekuensi;
-        volume.gain.value = 0.2;
-
-        oscillator.start(waktu);
-        oscillator.stop(waktu + 0.2);
-    }
-
-    const sekarang = audio.currentTime;
-
-    bunyi(600, sekarang);
-    bunyi(800, sekarang + 0.4);
-
-    setTimeout(() => {
-        audio.close();
-    }, 1000);
-}
-
-
-/* =================================
-   7. MEMERIKSA PENGINGAT
-================================= */
-
-function periksaPengingat() {
-
-    const sekarang = new Date();
-
-    jadwal.forEach(data => {
-
-        const waktu = new Date(data.waktu);
-
-        if (
-            !data.selesai &&
-            !data.terkirim &&
-            sekarang >= waktu
-        ) {
-
-            data.terkirim = true;
-
-            bunyikanAlarm();
-
-            if (
-                "Notification" in window &&
-                Notification.permission === "granted"
-            ) {
-
-                new Notification("Waktunya Merawat Barang!", {
-                    body: "Jangan lupa merawat " + data.nama + " ya!"
-                });
-
-            } else {
-
-                alert("Waktunya merawat " + data.nama + "!");
-            }
-
-            // Simpan status pengingat
-            simpanJadwal();
-        }
+async function tandaiSelesai(id) {
+  try {
+    await updateDoc(doc(db, "users", uidAktif, "jadwal", id), {
+      selesai: true, selesaiPada: serverTimestamp()
     });
+    await muatDataUser();
+  } catch (error) {
+    alert("Tidak dapat memperbarui jadwal. Periksa koneksi dan aturan Firestore.");
+  }
 }
 
-
-/* =================================
-   8. DATA PANDUAN PERAWATAN
-================================= */
-
-const dataPanduan = [
-
-    {
-        nama: "Laptop",
-        kataKunci: ["laptop", "komputer"],
-        langkah: [
-            "Bersihkan layar menggunakan kain microfiber.",
-            "Bersihkan keyboard dari debu dan kotoran.",
-            "Jangan menggunakan laptop di tempat yang panas.",
-            "Simpan laptop di tempat yang aman dan kering."
-        ]
-    },
-
-    {
-        nama: "Sepatu",
-        kataKunci: ["sepatu", "sneakers"],
-        langkah: [
-            "Bersihkan kotoran pada sepatu secara rutin.",
-            "Gunakan sikat sesuai bahan sepatu.",
-            "Keringkan sepatu di tempat yang teduh.",
-            "Simpan sepatu di tempat yang kering."
-        ]
-    },
-
-    {
-        nama: "Tas",
-        kataKunci: ["tas", "ransel", "backpack"],
-        langkah: [
-            "Kosongkan isi tas sebelum dibersihkan.",
-            "Bersihkan sesuai jenis bahan tas.",
-            "Hindari menyimpan tas di tempat lembap.",
-            "Simpan tas dalam kondisi bersih dan kering."
-        ]
-    },
-
-    {
-        nama: "Handphone",
-        kataKunci: ["hp", "handphone", "ponsel", "smartphone"],
-        langkah: [
-            "Bersihkan layar menggunakan kain microfiber.",
-            "Hindari terkena air dan suhu ekstrem.",
-            "Bersihkan lubang speaker dengan hati-hati.",
-            "Gunakan pelindung layar dan casing."
-        ]
-    },
-
-    {
-        nama: "Jam Tangan",
-        kataKunci: ["jam tangan", "arloji"],
-        langkah: [
-            "Bersihkan permukaan jam dengan kain lembut.",
-            "Hindari benturan yang dapat merusak jam.",
-            "Perhatikan ketahanan air sesuai jenis jam.",
-            "Simpan di tempat yang aman."
-        ]
-    },
-
-    {
-        nama: "Jaket",
-        kataKunci: ["jaket"],
-        langkah: [
-            "Periksa label petunjuk pencucian.",
-            "Cuci sesuai jenis bahan jaket.",
-            "Hindari penggunaan deterjen yang terlalu keras.",
-            "Keringkan sesuai petunjuk perawatan bahan."
-        ]
-    }
-];
-
-
-/* =================================
-   9. PENCARIAN PANDUAN
-================================= */
-
-function cariPanduan() {
-
-    const pencarian = document
-        .getElementById("kataKunci")
-        .value.trim().toLowerCase();
-
-    const hasil = document.getElementById("hasilPanduan");
-
-    hasil.innerHTML = "";
-
-    if (pencarian === "") {
-        hasil.textContent =
-            "Masukkan nama barang terlebih dahulu.";
-        return;
-    }
-
-    const ditemukan = dataPanduan.find(item =>
-        item.nama.toLowerCase() === pencarian ||
-        item.kataKunci.some(kata =>
-            kata.toLowerCase() === pencarian
-        )
-    );
-
-    if (ditemukan) {
-
-        const kartu = document.createElement("div");
-        kartu.className = "panduan-card";
-
-        const judul = document.createElement("h3");
-        judul.textContent = "Cara Merawat " + ditemukan.nama;
-
-        kartu.appendChild(judul);
-
-        const daftar = document.createElement("ol");
-
-        ditemukan.langkah.forEach(langkah => {
-
-            const item = document.createElement("li");
-
-            item.textContent = langkah;
-
-            daftar.appendChild(item);
-        });
-
-        kartu.appendChild(daftar);
-        hasil.appendChild(kartu);
-
-    } else {
-
-        hasil.textContent =
-            "Maaf, panduan perawatan untuk barang tersebut belum tersedia.";
-    }
+function tampilkanStatus(teks) {
+  document.getElementById("statusJadwal").textContent = teks;
 }
-
-
-// Pencarian menggunakan tombol Enter
-document.getElementById("kataKunci").addEventListener(
-    "keydown",
-    function(event) {
-
-        if (event.key === "Enter") {
-            cariPanduan();
-        }
-    }
-);
-
-
-/* =================================
-   10. NAVIGASI DASHBOARD
-================================= */
-
-const menuNavigasi =
-    document.querySelectorAll(".sidebar-menu a");
-
-const halaman =
-    document.querySelectorAll(".main-content > section");
-
-menuNavigasi.forEach(menu => {
-
-    menu.addEventListener("click", function(event) {
-
-        event.preventDefault();
-
-        const tujuan = this.getAttribute("href");
-
-        // Sembunyikan semua halaman
-        halaman.forEach(section => {
-            section.classList.remove("active-section");
-        });
-
-        // Tampilkan halaman yang dipilih
-        const halamanTujuan = document.querySelector(tujuan);
-
-        if (halamanTujuan) {
-            halamanTujuan.classList.add("active-section");
-        }
-
-        // Mengubah menu aktif
-        menuNavigasi.forEach(item => {
-            item.classList.remove("active");
-        });
-
-        this.classList.add("active");
-    });
-});
-
-
-/* =================================
-   11. DASHBOARD OTOMATIS
-================================= */
 
 function perbaruiDashboard() {
+  const aktif = jadwal.filter(item => !item.selesai);
+  const barang = [...new Set(aktif.map(item => item.nama.trim().toLowerCase()))];
 
-    // Mengambil data jadwal
-    const dataJadwal =
-        JSON.parse(localStorage.getItem("jadwalRawat")) || [];
+  document.getElementById("jumlahJadwal").textContent = `${aktif.length} Jadwal`;
+  document.getElementById("jumlahPengingat").textContent = `${aktif.length} Pengingat`;
+  document.getElementById("jumlahBarang").textContent = `${barang.length} Barang`;
 
-    // Mengambil jadwal yang belum selesai
-    const jadwalAktif = dataJadwal.filter(
-        data => !data.selesai
-    );
-
-    // Menghitung barang yang berbeda
-    const daftarBarang = [
-        ...new Set(
-            jadwalAktif.map(data =>
-                data.nama.trim().toLowerCase()
-            )
-        )
-    ];
-
-    // Memperbarui jumlah jadwal
-    document.getElementById("jumlahJadwal").textContent =
-        jadwalAktif.length + " Jadwal";
-
-    // Memperbarui jumlah pengingat
-    document.getElementById("jumlahPengingat").textContent =
-        jadwalAktif.length + " Pengingat";
-
-    // Memperbarui jumlah barang
-    document.getElementById("jumlahBarang").textContent =
-        daftarBarang.length + " Barang";
-
-    // Menampilkan nama barang
-    const tempatBarang =
-        document.getElementById("daftarBarangDashboard");
-
-    tempatBarang.innerHTML = "";
-
-    if (jadwalAktif.length === 0) {
-
-        tempatBarang.textContent =
-            "Belum ada barang yang dijadwalkan.";
-
-        return;
-    }
-
-    daftarBarang.forEach(nama => {
-
-        const item = document.createElement("div");
-
-        item.className = "barang-dashboard-item";
-
-        item.textContent =
-            "📦 " +
-            nama.charAt(0).toUpperCase() +
-            nama.slice(1);
-
-        tempatBarang.appendChild(item);
-    });
+  const tempat = document.getElementById("daftarBarangDashboard");
+  tempat.innerHTML = "";
+  if (!barang.length) {
+    tempat.textContent = "Belum ada barang yang dijadwalkan.";
+    return;
+  }
+  barang.forEach(nama => {
+    const item = document.createElement("div");
+    item.className = "barang-dashboard-item";
+    item.textContent = "📦 " + nama.charAt(0).toUpperCase() + nama.slice(1);
+    tempat.appendChild(item);
+  });
 }
 
+async function periksaPengingat() {
+  if (!uidAktif) return;
+  const sekarang = Date.now();
 
-/* =================================
-   12. MENJALANKAN PROGRAM
-================================= */
+  for (const item of jadwal) {
+    if (!item.selesai && !item.terkirim && new Date(item.waktu).getTime() <= sekarang) {
+      sudahBerbunyi.add(item.id);
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("Waktunya merawat barang!", { body: `Jangan lupa merawat ${item.nama}.` });
+        }
+        await updateDoc(doc(db, "users", uidAktif, "jadwal", item.id), { terkirim: true });
+        item.terkirim = true;
+      } catch (error) {
+        console.error("Pengingat gagal diperbarui:", error);
+      }
+    }
+  }
+}
 
-// Menampilkan jadwal saat website dibuka
-tampilkanJadwal();
+const dataPanduan = [
+  { kata: ["laptop", "komputer"], nama: "Laptop", langkah: ["Matikan laptop sebelum dibersihkan.", "Bersihkan layar dengan kain microfiber.", "Bersihkan keyboard menggunakan kuas lembut.", "Simpan laptop di tempat kering dan berventilasi."] },
+  { kata: ["sepatu", "sneakers"], nama: "Sepatu", langkah: ["Bersihkan debu setelah digunakan.", "Gunakan sikat sesuai bahan sepatu.", "Keringkan secara alami, hindari panas langsung.", "Simpan di tempat yang kering."] },
+  { kata: ["tas", "ransel"], nama: "Tas", langkah: ["Kosongkan isi tas.", "Bersihkan debu dengan kain lembut.", "Bersihkan noda sesuai bahan tas.", "Simpan dalam keadaan kering."] },
+  { kata: ["handphone", "hp", "ponsel"], nama: "Handphone", langkah: ["Matikan perangkat sebelum dibersihkan.", "Gunakan kain microfiber pada layar.", "Hindari cairan masuk ke port.", "Gunakan casing dan pelindung layar."] },
+  { kata: ["jam tangan", "jam"], nama: "Jam Tangan", langkah: ["Lap permukaan dengan kain lembut.", "Hindari benturan dan paparan bahan kimia.", "Simpan di tempat aman.", "Periksa baterai atau talinya secara berkala."] }
+];
 
-// Memperbarui Dashboard saat website dibuka
-perbaruiDashboard();
+function cariPanduan() {
+  const kata = document.getElementById("kataKunci").value.trim().toLowerCase();
+  const hasil = document.getElementById("hasilPanduan");
+  hasil.innerHTML = "";
 
-// Memeriksa pengingat setiap 1 detik
-setInterval(periksaPengingat, 1000);
+  if (!kata) {
+    hasil.textContent = "Masukkan nama barang yang ingin dicari.";
+    return;
+  }
+
+  const panduan = dataPanduan.find(item =>
+    item.kata.some(alias => alias.includes(kata) || kata.includes(alias))
+  );
+
+  if (!panduan) {
+    hasil.textContent = "Panduan untuk barang tersebut belum tersedia.";
+    return;
+  }
+
+  const kartu = document.createElement("div");
+  kartu.className = "panduan-card";
+  const judul = document.createElement("h3");
+  judul.textContent = `Cara merawat ${panduan.nama}`;
+  const daftar = document.createElement("ol");
+  panduan.langkah.forEach(teks => {
+    const li = document.createElement("li");
+    li.textContent = teks;
+    daftar.appendChild(li);
+  });
+  kartu.append(judul, daftar);
+  hasil.appendChild(kartu);
+}
+
+// Navigasi satu halaman pada satu waktu.
+document.querySelectorAll(".sidebar-menu a").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    const tujuan = link.getAttribute("href").slice(1);
+    document.querySelectorAll(".main-content > section").forEach(section => {
+      section.classList.toggle("active-section", section.id === tujuan);
+    });
+    document.querySelectorAll(".sidebar-menu a").forEach(menu => menu.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
+
+document.getElementById("btnTambahJadwal").addEventListener("click", tambahJadwal);
+document.getElementById("btnCariPanduan").addEventListener("click", cariPanduan);
+document.getElementById("kataKunci").addEventListener("keydown", event => {
+  if (event.key === "Enter") cariPanduan();
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) return; // auth-guard.js akan mengarahkan ke login.html
+  uidAktif = user.uid;
+  document.getElementById("emailUser").textContent = user.displayName || user.email;
+  try {
+    await muatDataUser();
+    setInterval(periksaPengingat, 15000);
+  } catch (error) {
+    console.error(error);
+    tampilkanStatus("Gagal memuat data. Periksa konfigurasi dan aturan Firestore.");
+  }
+});

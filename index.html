@@ -1,208 +1,112 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rawat Yuk - Dashboard Perawatan Barang</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rawat Yuk - Dashboard Perawatan Barang</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="logo">
+        <h2>✨ Rawat Yuk</h2>
+        <p>Care Your Belongings</p>
+      </div>
+      <nav class="sidebar-menu">
+        <a href="#beranda" class="active">▦ Dashboard</a>
+        <a href="#jadwal">▢ Jadwal Perawatan</a>
+        <a href="#pengingat">♧ Pengingat</a>
+        <a href="#riwayat">◷ Riwayat Perawatan</a>
+        <a href="#panduan">⚙ Panduan Perawatan</a>
+      </nav>
+      <div class="sidebar-footer">
+        <p>Rawat Barangmu,</p>
+        <p>Perpanjang Usianya!</p>
+      </div>
+    </aside>
 
-    <div class="dashboard">
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Selamat datang kembali! Yuk, rawat barang kesayanganmu.</p>
+        </div>
+        <div class="profile">
+          <span>👤</span>
+          <p id="emailUser">Memuat akun...</p>
+          <button id="btnLogout" type="button">Keluar</button>
+        </div>
+      </header>
 
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="logo">
-                <h2>✨ Rawat Yuk</h2>
-                <p>Care Your Belongings</p>
-            </div>
+      <section id="beranda" class="dashboard-home active-section">
+        <h2>Ringkasan Aktivitas</h2>
+        <div class="summary-cards">
+          <div class="summary-card"><span>📅</span><p>Jadwal Aktif</p><h3 id="jumlahJadwal">0 Jadwal</h3></div>
+          <div class="summary-card"><span>🔔</span><p>Pengingat Aktif</p><h3 id="jumlahPengingat">0 Pengingat</h3></div>
+          <div class="summary-card"><span>📦</span><p>Barang Dirawat</p><h3 id="jumlahBarang">0 Barang</h3></div>
+        </div>
+        <div class="barang-dashboard">
+          <h2>Barang yang Sedang Dirawat</h2>
+          <div id="daftarBarangDashboard">Belum ada barang yang dijadwalkan.</div>
+        </div>
+      </section>
 
-            <nav class="sidebar-menu">
-                <a href="#beranda" class="active">▦ Dashboard</a>
-                <a href="#jadwal">▢ Jadwal Perawatan</a>
-                <a href="#pengingat">♧ Pengingat</a>
-                <a href="#panduan">⚙ Panduan Perawatan</a>
-            </nav>
+      <section id="jadwal" class="content-section">
+        <h2>Jadwal Perawatan</h2>
+        <p>Atur waktu untuk merawat barang kesayanganmu.</p>
+        <div class="form-jadwal">
+          <label for="namaBarang">Nama Barang</label>
+          <input type="text" id="namaBarang" placeholder="Masukkan nama barang">
+          <label for="tanggal">Tanggal Perawatan</label>
+          <input type="date" id="tanggal">
+          <label for="jam">Waktu Perawatan</label>
+          <input type="time" id="jam">
+          <button id="btnTambahJadwal" type="button">+ Simpan Jadwal</button>
+          <p id="statusJadwal" role="status"></p>
+        </div>
+      </section>
 
-            <div class="sidebar-footer">
-                <p>Rawat Barangmu,</p>
-                <p>Perpanjang Usianya!</p>
-            </div>
-        </aside>
+      <section id="pengingat" class="content-section">
+        <h2>Pengingat Perawatan</h2>
+        <p>Daftar jadwal yang belum selesai.</p>
+        <div id="daftarJadwal"></div>
+      </section>
 
+      <section id="riwayat" class="content-section">
+        <h2>Riwayat Perawatan</h2>
+        <p>Jadwal yang sudah kamu tandai selesai akan tersimpan di sini.</p>
+        <div id="daftarRiwayat"></div>
+      </section>
 
-        <!-- KONTEN UTAMA -->
-        <main class="main-content">
+      <section id="panduan" class="content-section">
+        <h2>Panduan Perawatan</h2>
+        <p>Cari barang yang ingin kamu rawat dan temukan cara perawatan yang tepat.</p>
+        <div class="pencarian-panduan">
+          <input type="text" id="kataKunci" placeholder="Cari barang, misalnya laptop, sepatu, tas...">
+          <button id="btnCariPanduan" type="button">Cari Panduan</button>
+        </div>
+        <div id="hasilPanduan"></div>
+      </section>
 
-            <!-- HEADER -->
-            <header class="topbar">
-                <div>
-                    <h2>Dashboard</h2>
-                    <p>Selamat datang kembali! Yuk, rawat barang kesayanganmu.</p>
-                </div>
+      <footer><p>&copy; 2026 Rawat Yuk. Rawat Barangmu!</p></footer>
+    </main>
 
-                <div class="profile">
-                    <span>👤</span>
-                    <p>Pengguna</p>
-                </div>
-            </header>
+    <aside class="right-panel">
+      <h3>Task Calendar</h3>
+      <p class="panel-subtitle">PENGINGAT PERAWATAN</p>
+      <div class="calendar-info">
+        <span>✨</span>
+        <div><h4>Rawat Yuk!</h4><p>Jangan lupa merawat barangmu.</p></div>
+      </div>
+      <div class="calendar-note">
+        <h4>Tips Hari Ini</h4>
+        <p>Merawat barang secara rutin dapat membantu memperpanjang usia pemakaiannya.</p>
+      </div>
+    </aside>
+  </div>
 
-
-            <!-- DASHBOARD -->
-            <section id="beranda" class="dashboard-home">
-
-                <h2>Ringkasan Aktivitas</h2>
-
-                <div class="summary-cards">
-
-                    <div class="summary-card">
-                        <span>📅</span>
-                        <p>Jadwal Perawatan</p>
-                        <h3 id="jumlahJadwal">0 Jadwal</h3>
-                    </div>
-
-                    <div class="summary-card">
-                        <span>🔔</span>
-                        <p>Pengingat Aktif</p>
-                        <h3 id="jumlahPengingat">0 Pengingat</h3>
-                    </div>
-
-                    <div class="summary-card">
-                        <span>📦</span>
-                        <p>Barang Dirawat</p>
-                        <h3 id="jumlahBarang">0 Barang</h3>
-                    </div>
-
-                </div>
-
-                <!-- DAFTAR BARANG DI DASHBOARD -->
-                <div class="barang-dashboard">
-                    <h2>Barang yang Sedang Dirawat</h2>
-                    <div id="daftarBarangDashboard">
-                        Belum ada barang yang dijadwalkan.
-                    </div>
-                </div>
-
-            </section>
-
-
-            <!-- JADWAL -->
-            <section id="jadwal" class="content-section">
-
-                <h2>Jadwal Perawatan</h2>
-                <p>Atur waktu untuk merawat barang kesayanganmu.</p>
-
-                <div class="form-jadwal">
-
-                    <label for="namaBarang">Nama Barang</label>
-                    <input type="text" id="namaBarang"
-                    placeholder="Masukkan nama barang">
-
-                    <label for="tanggal">Tanggal Perawatan</label>
-                    <input type="date" id="tanggal">
-
-                    <label for="jam">Waktu Perawatan</label>
-                    <input type="time" id="jam">
-
-                    <button onclick="tambahJadwal()">
-                        + Simpan Jadwal
-                    </button>
-
-                    <p id="statusJadwal"></p>
-
-                </div>
-
-            </section>
-
-
-            <!-- PENGINGAT -->
-            <section id="pengingat" class="content-section">
-
-                <h2>Pengingat Perawatan</h2>
-                <p>Daftar jadwal perawatan barangmu.</p>
-
-                <div id="daftarJadwal"></div>
-
-            </section>
-
-
-            <!-- PANDUAN -->
-            <section id="panduan" class="content-section">
-
-                <h2>Panduan Perawatan</h2>
-
-                <p>
-                    Cari barang yang ingin kamu rawat
-                    dan temukan cara perawatan yang tepat.
-                </p>
-
-                <div class="pencarian-panduan">
-
-                    <input
-                        type="text"
-                        id="kataKunci"
-                        placeholder="Cari barang, misalnya laptop, sepatu, tas..."
-                    >
-
-                    <button onclick="cariPanduan()">
-                        Cari Panduan
-                    </button>
-
-                </div>
-
-                <div id="hasilPanduan"></div>
-
-            </section>
-
-            <footer>
-                <p>&copy; 2026 Rawat Yuk. Rawat Barangmu!</p>
-            </footer>
-
-        </main>
-
-
-        <!-- PANEL KANAN -->
-        <aside class="right-panel">
-
-            <h3>Task Calendar</h3>
-            <p class="panel-subtitle">PENGINGAT PERAWATAN</p>
-
-            <div class="calendar-info">
-                <span>🌿</span>
-                <div>
-                    <h4>Rawat Yuk!</h4>
-                    <p>Jangan lupa merawat barangmu.</p>
-                </div>
-            </div>
-
-            <div class="calendar-note">
-                <h4>Tips Hari Ini</h4>
-                <p>
-                    Merawat barang secara rutin dapat
-                    membantu memperpanjang usia pemakaiannya.
-                </p>
-            </div>
-
-        </aside>
-
-    </div>
-
-       <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyA48zOi5k7p1JQwzgvAmbOlLnFfqeJibKc",
-        authDomain: "rawat-yuk.firebaseapp.com",
-        projectId: "rawat-yuk",
-        storageBucket: "rawat-yuk.firebasestorage.app",
-        messagingSenderId: "368731180176",
-        appId: "1:368731180176:web:7d6c5d325df28ab3ca5c15",
-        measurementId: "G-L8GLG0FTMC"
-      };
-
-      const app = initializeApp(firebaseConfig);
-    </script>
-
-    <script src="script.js"></script>
+  <script type="module" src="auth-guard.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
