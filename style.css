@@ -1,0 +1,634 @@
+
+/* =====================================
+   PENGATURAN DASAR
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F8F6F2;
+    color: #596456;
+}
+
+
+/* =====================================
+   LAYOUT DASHBOARD
+===================================== */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 250px;
+    min-height: 100vh;
+}
+
+
+/* =====================================
+   SIDEBAR KIRI
+===================================== */
+
+.sidebar {
+    background-color: #EFF5FA;
+    padding: 25px 18px;
+    border-right: 1px solid #E0EAF2;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.logo {
+    margin-bottom: 40px;
+    padding: 5px;
+}
+
+.logo h2 {
+    color: #6686A0;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.logo p {
+    color: #9AA897;
+    font-size: 12px;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-menu a {
+    text-decoration: none;
+    color: #788477;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background-color: #E0EDF7;
+    color: #587B99;
+    font-weight: bold;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 5px;
+    color: #8A9A87;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* =====================================
+   KONTEN UTAMA
+===================================== */
+
+.main-content {
+    padding: 30px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 15px;
+}
+
+.topbar h2 {
+    font-size: 27px;
+    color: #587B99;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    color: #A0A89C;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #E4F2EC;
+    color: #547B68;
+    padding: 10px 15px;
+    border-radius: 25px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+
+/* =====================================
+   DASHBOARD UTAMA
+===================================== */
+
+.dashboard-home {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 30px;
+}
+
+.dashboard-home h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+    color: #40523C;
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.summary-card {
+    background-color: white;
+    border: 1px solid #EBEDE7;
+    padding: 20px;
+    border-radius: 13px;
+    min-width: 0;
+}
+
+.summary-card:nth-child(1) {
+    background-color: #E5EFF7;
+}
+
+.summary-card:nth-child(2) {
+    background-color: #F9EAE8;
+}
+
+.summary-card:nth-child(3) {
+    background-color: #E4F2EC;
+}
+
+.summary-card span {
+    font-size: 25px;
+}
+
+.summary-card p {
+    font-size: 12px;
+    color: #899588;
+    margin: 12px 0 8px;
+}
+
+.summary-card h3 {
+    font-size: 15px;
+    color: #6686A0;
+}
+
+
+/* =====================================
+   KARTU KONTEN
+===================================== */
+
+.content-section {
+    background-color: white;
+    margin: 20px 0;
+    padding: 25px;
+    border: 1px solid #ECEDE7;
+    border-radius: 13px;
+}
+
+.content-section h2 {
+    color: #718A70;
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.content-section > p {
+    color: #899588;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =====================================
+   FORM JADWAL
+===================================== */
+
+.form-jadwal {
+    margin-top: 20px;
+}
+
+.form-jadwal label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 15px;
+    color: #52644F;
+}
+
+input {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #DDE7D9;
+    border-radius: 8px;
+    outline: none;
+    font-family: Arial, sans-serif;
+    background-color: #FAFBF8;
+    color: #596456;
+}
+
+input:focus {
+    border-color: #A8C5DA;
+}
+
+
+/* =====================================
+   TOMBOL
+===================================== */
+
+button {
+    background-color: #91B2CC;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #7196B3;
+}
+
+.form-jadwal button {
+    margin-top: 12px;
+}
+
+
+/* =====================================
+   PENGINGAT
+===================================== */
+
+#daftarJadwal {
+    margin-top: 20px;
+    line-height: 1.7;
+}
+
+#daftarJadwal > div {
+    background-color: #EDF4F9;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+
+/* =====================================
+   PENCARIAN PANDUAN
+===================================== */
+
+.pencarian-panduan {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.pencarian-panduan input {
+    flex: 1;
+    margin: 0;
+    padding: 14px;
+}
+
+.pencarian-panduan button {
+    white-space: nowrap;
+    padding: 14px 20px;
+}
+
+#hasilPanduan {
+    margin-top: 25px;
+    line-height: 1.8;
+}
+
+.panduan-card {
+    background-color: #EDF4F9;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.panduan-card h3 {
+    margin-bottom: 10px;
+}
+
+#hasilPanduan ol {
+    padding-left: 25px;
+    margin-top: 12px;
+}
+
+#hasilPanduan li {
+    margin-bottom: 8px;
+}
+
+
+/* =====================================
+   PANEL KANAN
+===================================== */
+
+.right-panel {
+    background-color: white;
+    border-left: 1px solid #ECEDE7;
+    padding: 30px 20px;
+}
+
+.right-panel h3 {
+    color: #40523C;
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.panel-subtitle {
+    color: #9AA698;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.calendar-info {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background-color: #E5EFF7;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.calendar-info span {
+    font-size: 25px;
+}
+
+.calendar-info h4 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.calendar-info p {
+    color: #82917F;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.calendar-note {
+    margin-top: 25px;
+    padding: 15px;
+    background-color: #F8F0E9;
+    border-radius: 10px;
+}
+
+.calendar-note h4 {
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.calendar-note p {
+    color: #7D8879;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    color: #899588;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   TAMPILAN TABLET
+===================================== */
+
+@media (max-width: 1000px) {
+    .dashboard {
+        grid-template-columns: 190px minmax(0, 1fr);
+    }
+
+    .right-panel {
+        display: none;
+    }
+
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =====================================
+   TAMPILAN HP
+===================================== */
+
+@media (max-width: 600px) {
+    .dashboard {
+        display: block;
+    }
+
+    .sidebar {
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    .sidebar-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar-menu a {
+        font-size: 12px;
+        padding: 10px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar h2 {
+        font-size: 22px;
+    }
+
+    .profile {
+        padding: 8px;
+    }
+
+    .content-section {
+        padding: 18px;
+    }
+
+    .pencarian-panduan {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pencarian-panduan button {
+        width: 100%;
+    }
+}
+
+
+/* =================================
+   NAVIGASI ANTAR FITUR
+================================= */
+
+/* Sembunyikan semua halaman terlebih dahulu */
+.main-content > section {
+    display: none;
+}
+
+/* Tampilkan halaman yang sedang aktif */
+.main-content > section.active-section {
+    display: block;
+}
+
+/* Tampilan menu aktif */
+.sidebar-menu a.active {
+    background-color: #E0EDF7;
+    color: #587B99;
+    font-weight: bold;
+}
+
+#statusJadwal {
+    color: #668F78;
+    font-size: 13px;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+
+/* DAFTAR BARANG DI DASHBOARD */
+
+.barang-dashboard {
+    background-color: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 13px;
+    border: 1px solid #ECEDE7;
+}
+
+.barang-dashboard h2 {
+    color: #6686A0;
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.barang-dashboard-item {
+    background-color: #E4F2EC;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    color: #547B68;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+/* RESPONSIVE UNTUK HP */
+
+@media screen and (max-width: 768px) {
+
+    .dashboard {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 20px;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sidebar-menu a {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .summary-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .summary-card {
+        width: 100%;
+    }
+
+    .right-panel {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .content-section {
+        padding: 20px;
+        margin: 15px 0;
+    }
+
+    .form-jadwal input {
+        width: 100%;
+    }
+
+    .pencarian-panduan {
+        flex-direction: column;
+    }
+
+    .pencarian-panduan input,
+    .pencarian-panduan button {
+        width: 100%;
+    }
+}
